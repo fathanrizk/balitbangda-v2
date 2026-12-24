@@ -170,6 +170,16 @@ router.post("/", requireAuth, async (req, res) => {
             resolvedUnitKerjaId = currentUser.unitKerjaId;
         }
 
+        if (!resolvedUnitKerjaId) {
+            res.status(400).json({ error: "Unit Kerja / Bidang wajib dipilih." });
+            return;
+        }
+
+        if (!pdfUrl || typeof pdfUrl !== "string" || !pdfUrl.trim()) {
+            res.status(400).json({ error: "File dokumen PDF wajib diunggah atau diisi link-nya." });
+            return;
+        }
+
         const doc = await documentService.create({
             title,
             summary,
@@ -219,6 +229,19 @@ router.put("/:id", requireAuth, async (req, res) => {
         }
         if (payload.year !== undefined) {
             payload.year = Number(payload.year);
+        }
+
+        const finalUnitKerjaId =
+            payload.unitKerjaId !== undefined ? payload.unitKerjaId : existing.unitKerjaId;
+        const finalPdfUrl = payload.pdfUrl !== undefined ? payload.pdfUrl : existing.pdfUrl;
+
+        if (!finalUnitKerjaId) {
+            res.status(400).json({ error: "Unit Kerja / Bidang wajib dipilih." });
+            return;
+        }
+        if (!finalPdfUrl || typeof finalPdfUrl !== "string" || !finalPdfUrl.trim()) {
+            res.status(400).json({ error: "File dokumen PDF wajib diunggah atau diisi link-nya." });
+            return;
         }
 
         const updated = await documentService.update(docId, payload);

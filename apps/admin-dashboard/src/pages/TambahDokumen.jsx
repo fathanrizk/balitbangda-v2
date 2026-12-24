@@ -276,6 +276,30 @@ const TambahDokumen = () => {
             return;
         }
 
+        const effectiveUnitKerjaId = isAdminBidang ? user?.unitKerjaId : form.unitKerjaId;
+        if (!form.title.trim()) {
+            setError('Judul Policy Paper wajib diisi.');
+            return;
+        }
+        if (!effectiveUnitKerjaId) {
+            setError('Unit Kerja / Bidang wajib dipilih.');
+            return;
+        }
+        if (!form.year) {
+            setError('Tahun terbit wajib dipilih.');
+            return;
+        }
+        const hasPdfInUploadMode = Boolean(pendingPdfFile || (form.pdfUrl && form.pdfDriveFileId));
+        const hasPdfInLinkMode = Boolean(form.pdfUrl?.trim());
+        if (pdfMode === 'upload' && driveConfigured ? !hasPdfInUploadMode : !hasPdfInLinkMode) {
+            setError(
+                pdfMode === 'upload' && driveConfigured
+                    ? 'File Dokumen PDF wajib diunggah terlebih dahulu (atau gunakan mode Link Drive).'
+                    : 'Link File Dokumen PDF wajib diisi.'
+            );
+            return;
+        }
+
         setError('');
         setLoading(true);
 
@@ -432,7 +456,7 @@ const TambahDokumen = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
                                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                                    Unit Kerja / Bidang
+                                    <span>Unit Kerja / Bidang <span className="text-red-500">*</span></span>
                                     {isAdminBidang && (
                                         <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
                                             Terkunci sesuai Akun
@@ -444,6 +468,7 @@ const TambahDokumen = () => {
                                     name="unitKerjaId"
                                     value={form.unitKerjaId}
                                     onChange={handleChange}
+                                    required
                                     disabled={loading || isAdminBidang}
                                 >
                                     <option value="">Pilih Unit Kerja</option>
@@ -569,7 +594,7 @@ const TambahDokumen = () => {
                             <div className="space-y-3">
                                 <div className="flex items-center justify-between">
                                     <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                        File Dokumen PDF
+                                        File Dokumen PDF <span className="text-red-500">*</span>
                                     </label>
                                     <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
                                         <button
@@ -729,6 +754,7 @@ const TambahDokumen = () => {
                                                 name="pdfUrl"
                                                 value={form.pdfUrl}
                                                 onChange={handleChange}
+                                                required
                                                 disabled={loading}
                                             />
                                         </div>
