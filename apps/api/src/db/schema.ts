@@ -6,6 +6,7 @@ import {
     integer,
     boolean,
     timestamp,
+    index,
 } from "drizzle-orm/pg-core";
 
 // ==========================================
@@ -82,37 +83,56 @@ export const verification = pgTable("verification", {
 // Application tables
 // ==========================================
 
-export const document = pgTable("document", {
-    id: uuid("id").defaultRandom().primaryKey(),
-    title: varchar("title", { length: 500 }).notNull(),
-    summary: text("summary"),
-    year: integer("year").notNull(),
-    coverUrl: varchar("cover_url", { length: 500 }),
-    coverDriveFileId: varchar("cover_drive_file_id", { length: 255 }),
-    pdfUrl: varchar("pdf_url", { length: 500 }),
-    pdfDriveFileId: varchar("pdf_drive_file_id", { length: 255 }),
-    unitKerjaId: uuid("unit_kerja_id").references(() => unitKerja.id),
-    viewCount: integer("view_count").default(0).notNull(),
-    downloadCount: integer("download_count").default(0).notNull(),
-    uploadedBy: text("uploaded_by").references(() => user.id, { onDelete: "set null" }),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export const document = pgTable(
+    "document",
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+        title: varchar("title", { length: 500 }).notNull(),
+        summary: text("summary"),
+        year: integer("year").notNull(),
+        coverUrl: varchar("cover_url", { length: 500 }),
+        coverDriveFileId: varchar("cover_drive_file_id", { length: 255 }),
+        pdfUrl: varchar("pdf_url", { length: 500 }),
+        pdfDriveFileId: varchar("pdf_drive_file_id", { length: 255 }),
+        unitKerjaId: uuid("unit_kerja_id").references(() => unitKerja.id),
+        viewCount: integer("view_count").default(0).notNull(),
+        downloadCount: integer("download_count").default(0).notNull(),
+        uploadedBy: text("uploaded_by").references(() => user.id, { onDelete: "set null" }),
+        createdAt: timestamp("created_at").defaultNow().notNull(),
+        updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    },
+    (table) => [
+        index("idx_document_year").on(table.year),
+        index("idx_document_unit_kerja").on(table.unitKerjaId),
+        index("idx_document_year_created").on(table.year, table.createdAt),
+    ]
+);
 
-export const documentTag = pgTable("document_tag", {
-    id: uuid("id").defaultRandom().primaryKey(),
-    documentId: uuid("document_id")
-        .notNull()
-        .references(() => document.id, { onDelete: "cascade" }),
-    name: varchar("name", { length: 100 }).notNull(),
-});
+export const documentTag = pgTable(
+    "document_tag",
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+        documentId: uuid("document_id")
+            .notNull()
+            .references(() => document.id, { onDelete: "cascade" }),
+        name: varchar("name", { length: 100 }).notNull(),
+    },
+    (table) => [
+        index("idx_document_tag_doc_id").on(table.documentId),
+        index("idx_document_tag_name").on(table.name),
+    ]
+);
 
-export const documentAuthor = pgTable("document_author", {
-    id: uuid("id").defaultRandom().primaryKey(),
-    documentId: uuid("document_id")
-        .notNull()
-        .references(() => document.id, { onDelete: "cascade" }),
-    name: varchar("name", { length: 255 }).notNull(),
-    avatarUrl: varchar("avatar_url", { length: 500 }),
-    order: integer("order").default(0).notNull(),
-});
+export const documentAuthor = pgTable(
+    "document_author",
+    {
+        id: uuid("id").defaultRandom().primaryKey(),
+        documentId: uuid("document_id")
+            .notNull()
+            .references(() => document.id, { onDelete: "cascade" }),
+        name: varchar("name", { length: 255 }).notNull(),
+        avatarUrl: varchar("avatar_url", { length: 500 }),
+        order: integer("order").default(0).notNull(),
+    },
+    (table) => [index("idx_document_author_doc_id").on(table.documentId)]
+);

@@ -14,6 +14,7 @@ const RekapKajian = () => {
     const [yearSummary, setYearSummary] = useState([]);
 
     const [search, setSearch] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedUnitKerja, setSelectedUnitKerja] = useState('');
     const [sort, setSort] = useState('newest');
@@ -27,6 +28,11 @@ const RekapKajian = () => {
         api.get('/documents/years').then(setYearSummary).catch(console.error);
     }, []);
 
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+        return () => clearTimeout(timer);
+    }, [search]);
+
     const fetchDocuments = useCallback(
         async (page = 1) => {
             setLoading(true);
@@ -34,7 +40,7 @@ const RekapKajian = () => {
                 const res = await api.get('/documents', {
                     page,
                     limit: 25,
-                    search: search || undefined,
+                    search: debouncedSearch || undefined,
                     unitKerjaId: selectedUnitKerja || undefined,
                     year: selectedYear || undefined,
                     sort,
@@ -47,7 +53,7 @@ const RekapKajian = () => {
                 setLoading(false);
             }
         },
-        [search, selectedUnitKerja, selectedYear, sort]
+        [debouncedSearch, selectedUnitKerja, selectedYear, sort]
     );
 
     useEffect(() => {

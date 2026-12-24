@@ -5,9 +5,13 @@ import { requireAuth, requireSuperAdmin } from "../middleware/auth.middleware.js
 const router = Router();
 
 // Public: List all unit kerja (with document count)
-router.get("/", async (_req, res) => {
+router.get("/", async (req, res) => {
     try {
         const units = await unitKerjaService.list();
+        res.setHeader(
+            "Cache-Control",
+            req.headers.cookie ? "private, no-store" : "public, max-age=0, s-maxage=30, stale-while-revalidate=300"
+        );
         res.json(units);
     } catch (error) {
         res.status(500).json({ error: "Failed to fetch unit kerja" });

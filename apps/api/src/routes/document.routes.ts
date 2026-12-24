@@ -14,9 +14,13 @@ function csvEscape(val: unknown): string {
 }
 
 // Public: Year summary (for Rekap page & dynamic year filters)
-router.get("/years", async (_req, res) => {
+router.get("/years", async (req, res) => {
     try {
         const years = await documentService.getYearSummary();
+        res.setHeader(
+            "Cache-Control",
+            req.headers.cookie ? "private, no-store" : "public, max-age=0, s-maxage=30, stale-while-revalidate=300"
+        );
         res.json(years);
     } catch (error) {
         res.status(500).json({ error: "Failed to fetch year summary" });
@@ -94,6 +98,10 @@ router.get("/", async (req, res) => {
             sort: sort as "newest" | "oldest",
         });
 
+        res.setHeader(
+            "Cache-Control",
+            req.headers.cookie ? "private, no-store" : "public, max-age=0, s-maxage=30, stale-while-revalidate=300"
+        );
         res.json(result);
     } catch (error) {
         res.status(500).json({ error: "Failed to fetch documents" });

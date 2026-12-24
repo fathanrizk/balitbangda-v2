@@ -13,6 +13,7 @@ const PublicCatalog = () => {
 
     // Filters
     const [search, setSearch] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
     const [selectedUnitKerja, setSelectedUnitKerja] = useState('');
     const [selectedYear, setSelectedYear] = useState('');
     const [selectedTag, setSelectedTag] = useState('');
@@ -31,13 +32,19 @@ const PublicCatalog = () => {
 
     const selectedUnitKerjaName = unitKerjaList.find((u) => u.id === selectedUnitKerja)?.name || '';
 
+    // Debounce search input to avoid firing API on every keystroke
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+        return () => clearTimeout(timer);
+    }, [search]);
+
     const fetchDocuments = useCallback(async (page = 1) => {
         setLoading(true);
         try {
             const res = await api.get('/documents', {
                 page,
                 limit: 8,
-                search: search || undefined,
+                search: debouncedSearch || undefined,
                 unitKerjaId: selectedUnitKerja || undefined,
                 year: selectedYear || undefined,
                 tag: selectedTag || undefined,
@@ -50,7 +57,7 @@ const PublicCatalog = () => {
         } finally {
             setLoading(false);
         }
-    }, [search, selectedUnitKerja, selectedYear, selectedTag, sort]);
+    }, [debouncedSearch, selectedUnitKerja, selectedYear, selectedTag, sort]);
 
     useEffect(() => {
         fetchDocuments(1);
@@ -64,6 +71,7 @@ const PublicCatalog = () => {
 
     const handleSearch = (e) => {
         e.preventDefault();
+        setDebouncedSearch(search.trim());
     };
 
     const handlePageChange = (page) => {
@@ -331,9 +339,18 @@ const PublicCatalog = () => {
                         )}
 
                         {loading ? (
-                            <div className="flex flex-col items-center justify-center py-20 gap-4">
-                                <div className="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin"></div>
-                                <p className="text-sm text-slate-400">Memuat dokumen...</p>
+                            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+                                {Array.from({ length: 8 }).map((_, idx) => (
+                                    <div key={idx} className="bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col animate-pulse">
+                                        <div className="aspect-[3/4] bg-slate-200 dark:bg-slate-800" />
+                                        <div className="p-3 sm:p-5 lg:p-6 flex flex-col flex-1 gap-2.5">
+                                            <div className="h-2.5 w-16 bg-slate-200 dark:bg-slate-800 rounded" />
+                                            <div className="h-3.5 w-full bg-slate-200 dark:bg-slate-800 rounded" />
+                                            <div className="h-3.5 w-3/4 bg-slate-200 dark:bg-slate-800 rounded mb-2" />
+                                            <div className="mt-auto h-8 w-full bg-slate-100 dark:bg-slate-800 rounded-md" />
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         ) : documents.length === 0 ? (
                             <div className="flex flex-col items-center justify-center py-20 gap-4">
@@ -351,6 +368,8 @@ const PublicCatalog = () => {
                                                 <img
                                                     src={toDirectImageUrl(doc.coverUrl)}
                                                     alt={doc.title}
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     className="absolute inset-0 w-full h-full object-cover transition-transform group-hover:scale-[1.03]"
                                                     onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'flex'; }}
                                                 />
