@@ -22,6 +22,7 @@ const RekapKajian = () => {
 
     // PDF Modal state
     const [previewDoc, setPreviewDoc] = useState(null);
+    const [exportingPdf, setExportingPdf] = useState(false);
 
     useEffect(() => {
         api.get('/unit-kerja').then(setUnitKerjaList).catch(console.error);
@@ -62,12 +63,45 @@ const RekapKajian = () => {
 
     const handleDownloadCsv = () => {
         const params = new URLSearchParams();
-        if (search) params.set('search', search);
+        if (debouncedSearch) params.set('search', debouncedSearch);
         if (selectedUnitKerja) params.set('unitKerjaId', selectedUnitKerja);
         if (selectedYear) params.set('year', selectedYear);
         if (sort) params.set('sort', sort);
         const qs = params.toString();
         window.open(`${API_BASE}/documents/export${qs ? `?${qs}` : ''}`, '_blank');
+    };
+
+    const handleDownloadRekapPdf = async () => {
+        setExportingPdf(true);
+        try {
+            const res = await api.get('/documents', {
+                page: 1,
+                limit: 500,
+                search: debouncedSearch || undefined,
+                unitKerjaId: selectedUnitKerja || undefined,
+                year: selectedYear || undefined,
+                sort,
+            });
+            const allDocs = res.data || [];
+            if (allDocs.length === 0) {
+                alert('Tidak ada data kajian untuk diunduh sebagai PDF.');
+                return;
+            }
+            const unitKerjaName =
+                unitKerjaList.find((u) => u.id === selectedUnitKerja)?.name || '';
+            const { downloadRekapPdf } = await import('../lib/rekapPdf');
+            downloadRekapPdf({
+                documents: allDocs,
+                selectedYear,
+                unitKerjaName,
+                sort,
+            });
+        } catch (err) {
+            console.error('Failed to export rekap PDF:', err);
+            alert('Gagal membuat file PDF rekap. Silakan coba lagi.');
+        } finally {
+            setExportingPdf(false);
+        }
     };
 
     const handleDownloadPdf = async (doc) => {
@@ -177,14 +211,27 @@ const RekapKajian = () => {
                             Tampilan tabel ringkas untuk melihat, memfilter per tahun/bidang, dan mengunduh daftar kajian.
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={handleDownloadCsv}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors shrink-0"
-                    >
-                        <span className="material-symbols-outlined text-lg">download</span>
-                        Unduh Rekap (CSV / Excel)
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <button
+                            type="button"
+                            onClick={handleDownloadRekapPdf}
+                            disabled={exportingPdf || loading || pagination.total === 0}
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <span className="material-symbols-outlined text-lg">
+                                {exportingPdf ? 'hourglass_empty' : 'picture_as_pdf'}
+                            </span>
+                            {exportingPdf ? 'Menyiapkan PDF...' : 'Unduh Rekap PDF'}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleDownloadCsv}
+                            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors"
+                        >
+                            <span className="material-symbols-outlined text-lg">download</span>
+                            Unduh CSV / Excel
+                        </button>
+                    </div>
                 </div>
 
                 {/* Year Quick Filter Chips */}
