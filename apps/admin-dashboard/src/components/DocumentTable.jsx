@@ -78,7 +78,7 @@ const DocumentTable = ({ search, onRefresh }) => {
         for (let i = start; i <= end; i++) pages.push(i);
 
         return (
-            <div className="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div className="px-4 sm:px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <p className="text-xs text-slate-500 font-medium">
                     Menampilkan <span className="font-bold text-slate-700 dark:text-white">{((page - 1) * pagination.limit) + 1}-{Math.min(page * pagination.limit, total)}</span> dari <span className="font-bold text-slate-700 dark:text-white">{total.toLocaleString('id-ID')}</span> dokumen
                 </p>
@@ -119,7 +119,66 @@ const DocumentTable = ({ search, onRefresh }) => {
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Card List (< md) */}
+            <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                {loading ? (
+                    <div className="px-4 py-12 flex flex-col items-center gap-3">
+                        <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+                        <span className="text-sm text-slate-400">Memuat dokumen...</span>
+                    </div>
+                ) : documents.length === 0 ? (
+                    <div className="px-4 py-12 flex flex-col items-center gap-2">
+                        <span className="material-symbols-outlined text-4xl text-slate-300">folder_off</span>
+                        <span className="text-sm text-slate-400">Tidak ada dokumen ditemukan.</span>
+                    </div>
+                ) : documents.map((doc, index) => (
+                    <div key={doc.id} className="p-4 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-primary/10 text-primary">
+                                #{((pagination.page - 1) * pagination.limit) + index + 1} · {doc.year}
+                            </span>
+                            <span className="text-[11px] text-slate-400">{formatDate(doc.createdAt)}</span>
+                        </div>
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                            {doc.title}
+                        </h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {doc.unitKerjaName || '-'}
+                        </p>
+                        {doc.tags && doc.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                                {doc.tags.map((tag, i) => (
+                                    <span key={i} className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary uppercase">
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+                        <div className="flex items-center gap-2 pt-2">
+                            <button
+                                onClick={() => navigate(`/admin/katalog/edit/${doc.id}`)}
+                                className="flex-1 py-2 px-3 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                            >
+                                <span className="material-symbols-outlined text-base">edit</span>
+                                Edit
+                            </button>
+                            <button
+                                onClick={() => handleDelete(doc.id)}
+                                disabled={deleting === doc.id}
+                                className="flex-1 py-2 px-3 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                            >
+                                <span className="material-symbols-outlined text-base">
+                                    {deleting === doc.id ? 'hourglass_empty' : 'delete'}
+                                </span>
+                                Hapus
+                            </button>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Desktop Table (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
