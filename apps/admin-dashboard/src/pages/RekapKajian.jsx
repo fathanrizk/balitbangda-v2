@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../lib/api';
+import { api, API_BASE } from '../lib/api';
 import { toPdfDownloadUrl } from '../lib/utils';
 import PdfPreviewModal from '../components/PdfPreviewModal';
-
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3001') + '/api';
 
 const RekapKajian = () => {
     const [documents, setDocuments] = useState([]);

@@ -1,4 +1,8 @@
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3001') + '/api';
+// In production (Vercel), use same-origin /api proxy (see vercel.json) so auth cookies
+// are 100% first-party and never blocked by mobile browsers (Safari ITP / Chrome Mobile).
+export const API_BASE = import.meta.env.PROD
+    ? '/api'
+    : (import.meta.env.VITE_API_URL || 'http://localhost:3001') + '/api';
 
 async function request(method, path, { body, params } = {}) {
     let url = `${API_BASE}${path}`;

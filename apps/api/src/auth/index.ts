@@ -33,16 +33,21 @@ export const auth = betterAuth({
             },
         },
     },
-    trustedOrigins: (process.env.CORS_ORIGIN || "http://localhost:5174")
-        .split(",")
-        .map((o) => o.trim()),
+    trustedOrigins: [
+        ...(process.env.CORS_ORIGIN || "http://localhost:5174")
+            .split(",")
+            .map((o) => o.trim())
+            .filter(Boolean),
+        ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL.trim()] : []),
+    ],
     advanced: {
-        // Cross-domain cookies for Vercel (frontend ≠ backend domain)
+        // Frontend proxies /api/* same-origin via Vercel rewrites, so cookies are first-party.
+        // Do NOT enable crossSubDomainCookies on .vercel.app (Public Suffix List rejects it on mobile).
         crossSubDomainCookies: {
-            enabled: isProduction,
+            enabled: false,
         },
         defaultCookieAttributes: {
-            sameSite: isProduction ? "none" : "lax",
+            sameSite: "lax",
             secure: isProduction,
         },
     },
