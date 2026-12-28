@@ -18,7 +18,15 @@ const DetailKatalog = () => {
         setLoading(true);
         api.get(`/documents/${id}`)
             .then((data) => {
-                setDoc(data);
+                // Track public view once per browser session per document (avoids React StrictMode double count & admin edit inflation)
+                const viewedKey = `viewed_doc_${id}`;
+                if (!sessionStorage.getItem(viewedKey)) {
+                    sessionStorage.setItem(viewedKey, '1');
+                    api.post(`/documents/${id}/view`).catch(() => {});
+                    setDoc({ ...data, viewCount: (Number(data.viewCount) || 0) + 1 });
+                } else {
+                    setDoc(data);
+                }
                 // Fetch related documents
                 api.get('/documents', { limit: 4 }).then((res) => {
                     setRelatedDocs(res.data.filter((d) => d.id !== id).slice(0, 4));

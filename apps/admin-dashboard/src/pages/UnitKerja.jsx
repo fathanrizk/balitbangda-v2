@@ -98,27 +98,79 @@ const UnitKerja = ({ showAddModal, onCloseAddModal, searchQuery = '' }) => {
     return (
         <div className="space-y-6">
             {/* Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-neutral-soft dark:border-slate-800 shadow-sm">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-xl border border-neutral-soft dark:border-slate-800 shadow-sm">
                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-text-muted text-sm font-medium">Total Unit Kerja</p>
-                        <span className="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-lg text-xl">account_tree</span>
+                        <p className="text-text-muted text-xs sm:text-sm font-medium">Total Unit Kerja</p>
+                        <span className="material-symbols-outlined text-primary bg-primary/10 p-1.5 sm:p-2 rounded-lg text-lg sm:text-xl">account_tree</span>
                     </div>
-                    <p className="text-3xl font-bold text-primary dark:text-white">{loading ? '...' : units.length}</p>
+                    <p className="text-2xl sm:text-3xl font-bold text-primary dark:text-white">{loading ? '...' : units.length}</p>
                 </div>
-                <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-neutral-soft dark:border-slate-800 shadow-sm">
+                <div className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-xl border border-neutral-soft dark:border-slate-800 shadow-sm">
                     <div className="flex items-center justify-between mb-2">
-                        <p className="text-text-muted text-sm font-medium">Unit Kerja Aktif</p>
-                        <span className="material-symbols-outlined text-accent bg-accent/10 p-2 rounded-lg text-xl">verified</span>
+                        <p className="text-text-muted text-xs sm:text-sm font-medium">Unit Aktif</p>
+                        <span className="material-symbols-outlined text-accent bg-accent/10 p-1.5 sm:p-2 rounded-lg text-lg sm:text-xl">verified</span>
                     </div>
-                    <p className="text-3xl font-bold text-primary dark:text-white">{loading ? '...' : totalActive}</p>
-                    <p className="text-xs text-text-muted mt-2">{units.length > 0 ? `${Math.round((totalActive / units.length) * 100)}% dari total unit` : '-'}</p>
+                    <p className="text-2xl sm:text-3xl font-bold text-primary dark:text-white">{loading ? '...' : totalActive}</p>
+                    <p className="text-[11px] sm:text-xs text-text-muted mt-1 sm:mt-2">{units.length > 0 ? `${Math.round((totalActive / units.length) * 100)}% aktif` : '-'}</p>
                 </div>
             </div>
 
-            {/* Table Content */}
+            {/* Table / Mobile Cards Content */}
             <div className="bg-white dark:bg-slate-900 rounded-xl border border-neutral-soft dark:border-slate-800 shadow-sm overflow-hidden">
-                <div className="overflow-x-auto">
+                {/* Mobile Card List (< md) */}
+                <div className="md:hidden divide-y divide-neutral-soft dark:divide-slate-800">
+                    {loading ? (
+                        <div className="px-4 py-12 flex flex-col items-center gap-3">
+                            <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+                            <span className="text-sm text-slate-400">Memuat data...</span>
+                        </div>
+                    ) : filteredUnits.length === 0 ? (
+                        <div className="px-4 py-12 flex flex-col items-center gap-2">
+                            <span className="material-symbols-outlined text-4xl text-slate-300">folder_off</span>
+                            <span className="text-sm text-slate-400">Tidak ada unit kerja ditemukan.</span>
+                        </div>
+                    ) : filteredUnits.map((unit, index) => (
+                        <div key={unit.id} className="p-4 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono text-xs font-bold text-slate-500">
+                                    #{index + 1} · {unit.code}
+                                </span>
+                                <span className="bg-primary/10 text-primary dark:text-slate-200 dark:bg-primary/40 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                                    {Number(unit.documentCount)} dokumen
+                                </span>
+                            </div>
+                            <p className="text-sm font-bold text-text-main dark:text-slate-100 leading-snug">
+                                {unit.name}
+                            </p>
+                            <p className="text-xs text-text-muted">
+                                Kepala: <span className="font-medium text-slate-700 dark:text-slate-300">{unit.headName || '-'}</span>
+                            </p>
+                            <div className="flex items-center gap-2 pt-1">
+                                <button
+                                    className="flex-1 py-2 px-3 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                                    onClick={() => handleEdit(unit)}
+                                >
+                                    <span className="material-symbols-outlined text-base">edit</span>
+                                    Edit
+                                </button>
+                                <button
+                                    className="flex-1 py-2 px-3 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                                    onClick={() => handleDelete(unit.id)}
+                                    disabled={deleting === unit.id}
+                                >
+                                    <span className="material-symbols-outlined text-base">
+                                        {deleting === unit.id ? 'hourglass_empty' : 'delete'}
+                                    </span>
+                                    Hapus
+                                </button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Desktop Table (>= md) */}
+                <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left">
                         <thead>
                             <tr className="bg-background-light dark:bg-slate-800/50 border-b border-neutral-soft dark:border-slate-800">

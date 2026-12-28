@@ -326,9 +326,81 @@ const RekapKajian = () => {
                     )}
                 </div>
 
-                {/* Minimalist Table */}
+                {/* Minimalist Table (Desktop) & Card List (Mobile) */}
                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
+                    {/* Mobile Card List (< md) */}
+                    <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                        {loading ? (
+                            <div className="px-4 py-12 flex flex-col items-center gap-3">
+                                <div className="w-7 h-7 border-3 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+                                <span className="text-xs text-slate-400">Memuat daftar kajian...</span>
+                            </div>
+                        ) : documents.length === 0 ? (
+                            <div className="px-4 py-12 flex flex-col items-center gap-2 text-slate-400">
+                                <span className="material-symbols-outlined text-4xl">search_off</span>
+                                <span className="text-sm">Tidak ada kajian yang sesuai filter.</span>
+                            </div>
+                        ) : (
+                            documents.map((doc, index) => (
+                                <div key={doc.id} className="p-4 space-y-2.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-xs font-semibold text-slate-400">
+                                            #{(pagination.page - 1) * pagination.limit + index + 1}
+                                        </span>
+                                        <span className="inline-flex px-2.5 py-0.5 rounded-md text-xs font-bold bg-primary/10 text-primary">
+                                            {doc.year}
+                                        </span>
+                                    </div>
+                                    <Link
+                                        to={`/katalog/detail/${doc.id}`}
+                                        className="block text-sm font-bold text-slate-800 dark:text-slate-100 hover:text-primary leading-snug"
+                                    >
+                                        {doc.title}
+                                    </Link>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        {doc.unitKerjaName || '-'}
+                                    </p>
+                                    {doc.authors && doc.authors.length > 0 && (
+                                        <p className="text-[11px] text-slate-400">
+                                            Penyusun: {doc.authors.map((a) => a.name).join(', ')}
+                                        </p>
+                                    )}
+                                    <div className="flex items-center gap-2 pt-1.5">
+                                        {doc.pdfUrl && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setPreviewDoc(doc)}
+                                                    className="flex-1 py-2 px-2.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-bold flex items-center justify-center gap-1 transition-colors"
+                                                >
+                                                    <span className="material-symbols-outlined text-base">visibility</span>
+                                                    Preview
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDownloadPdf(doc)}
+                                                    className="flex-1 py-2 px-2.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-xs font-bold flex items-center justify-center gap-1 transition-colors"
+                                                >
+                                                    <span className="material-symbols-outlined text-base">download</span>
+                                                    Unduh
+                                                </button>
+                                            </>
+                                        )}
+                                        <Link
+                                            to={`/katalog/detail/${doc.id}`}
+                                            className="py-2 px-3 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold flex items-center justify-center gap-1 transition-colors"
+                                        >
+                                            <span className="material-symbols-outlined text-base">open_in_new</span>
+                                            Detail
+                                        </Link>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    {/* Desktop Table (>= md) */}
+                    <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">

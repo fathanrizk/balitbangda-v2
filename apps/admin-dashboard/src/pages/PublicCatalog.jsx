@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { toDirectImageUrl } from '../lib/utils';
@@ -21,6 +21,13 @@ const PublicCatalog = () => {
     const [sortOpen, setSortOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+    const catalogSectionRef = useRef(null);
+
+    const scrollToCatalog = useCallback(() => {
+        if (catalogSectionRef.current) {
+            catalogSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, []);
 
     const activeFilterCount = [selectedUnitKerja, selectedYear, selectedTag].filter(Boolean).length;
 
@@ -72,11 +79,27 @@ const PublicCatalog = () => {
     const handleSearch = (e) => {
         e.preventDefault();
         setDebouncedSearch(search.trim());
+        scrollToCatalog();
     };
 
     const handlePageChange = (page) => {
         fetchDocuments(page);
-        window.scrollTo({ top: 400, behavior: 'smooth' });
+        scrollToCatalog();
+    };
+
+    const handleSelectUnitKerja = (id) => {
+        setSelectedUnitKerja((prev) => (prev === id ? '' : id));
+        if (!mobileFilterOpen) scrollToCatalog();
+    };
+
+    const handleSelectYear = (yearStr) => {
+        setSelectedYear((prev) => (prev === yearStr ? '' : yearStr));
+        if (!mobileFilterOpen) scrollToCatalog();
+    };
+
+    const handleSelectTag = (tag) => {
+        setSelectedTag((prev) => (prev === tag ? '' : tag));
+        if (!mobileFilterOpen) scrollToCatalog();
     };
 
     const renderFilterSections = () => (
@@ -93,7 +116,7 @@ const PublicCatalog = () => {
                     {unitKerjaList.map((uk) => (
                         <li
                             key={uk.id}
-                            onClick={() => setSelectedUnitKerja(selectedUnitKerja === uk.id ? '' : uk.id)}
+                            onClick={() => handleSelectUnitKerja(uk.id)}
                             className={`flex justify-between items-center text-sm font-medium cursor-pointer transition-all px-3 py-2.5 rounded-lg ${selectedUnitKerja === uk.id ? 'bg-primary text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary dark:hover:text-white'}`}
                         >
                             <span className="leading-tight">{uk.name}</span>
@@ -119,7 +142,7 @@ const PublicCatalog = () => {
                             return (
                                 <button
                                     key={item.year}
-                                    onClick={() => setSelectedYear(active ? '' : String(item.year))}
+                                    onClick={() => handleSelectYear(String(item.year))}
                                     className={`py-2 px-3 text-xs font-bold rounded-lg transition-colors flex items-center justify-between gap-1 ${active ? 'bg-primary text-white shadow-sm' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-primary'}`}
                                 >
                                     <span>{item.year}</span>
@@ -147,7 +170,7 @@ const PublicCatalog = () => {
                     {tagList.map((tag) => (
                         <button
                             key={tag}
-                            onClick={() => setSelectedTag(selectedTag === tag ? '' : tag)}
+                            onClick={() => handleSelectTag(tag)}
                             className={`px-3 py-1.5 text-[11px] font-bold rounded-full transition-colors ${selectedTag === tag ? 'bg-primary text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-primary/10'}`}
                         >
                             {tag}
@@ -278,7 +301,7 @@ const PublicCatalog = () => {
                     </aside>
 
                     {/* Main Content */}
-                    <div className="flex-1">
+                    <div ref={catalogSectionRef} className="flex-1 scroll-mt-20">
                         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 md:mb-8 gap-4">
                             <div>
                                 <h2 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mb-2">Publikasi Policy Paper</h2>
@@ -472,7 +495,10 @@ const PublicCatalog = () => {
                         <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
                             <button
                                 type="button"
-                                onClick={() => setMobileFilterOpen(false)}
+                                onClick={() => {
+                                    setMobileFilterOpen(false);
+                                    setTimeout(scrollToCatalog, 100);
+                                }}
                                 className="w-full py-3 rounded-xl bg-primary hover:bg-secondary text-white font-bold text-sm shadow-lg shadow-primary/20 transition-all"
                             >
                                 Tampilkan {pagination.total} Kajian

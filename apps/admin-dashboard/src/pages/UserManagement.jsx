@@ -84,6 +84,8 @@ const UserManagement = ({ showAddModal, onCloseAddModal }) => {
             if (editingUser) {
                 await api.put(`/users/${editingUser.id}`, {
                     name: form.name,
+                    email: form.email,
+                    ...(form.password ? { password: form.password } : {}),
                     role: form.role,
                     unitKerjaId: form.role === 'ADMIN_BIDANG' ? form.unitKerjaId : null,
                 });
@@ -136,7 +138,69 @@ const UserManagement = ({ showAddModal, onCloseAddModal }) => {
             )}
 
             <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-                <div className="overflow-x-auto">
+                {/* Mobile Card List (< md) */}
+                <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                    {loading ? (
+                        <div className="px-4 py-12 text-center text-sm text-slate-400">
+                            Memuat daftar pengguna...
+                        </div>
+                    ) : users.length === 0 ? (
+                        <div className="px-4 py-12 text-center text-sm text-slate-400">
+                            Belum ada pengguna.
+                        </div>
+                    ) : (
+                        users.map((u) => (
+                            <div key={u.id} className="p-4 space-y-3">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
+                                            <span className="truncate">{u.name}</span>
+                                            {u.id === currentUser?.id && (
+                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">
+                                                    Anda
+                                                </span>
+                                            )}
+                                        </p>
+                                        <p className="text-xs text-slate-500 truncate mt-0.5">{u.email}</p>
+                                    </div>
+                                    {u.role === 'SUPER_ADMIN' ? (
+                                        <span className="shrink-0 inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-primary/10 text-primary">
+                                            Super Admin
+                                        </span>
+                                    ) : (
+                                        <span className="shrink-0 inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                            Admin Bidang
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                    <span className="material-symbols-outlined text-sm text-slate-400">corporate_fare</span>
+                                    <span>{u.role === 'SUPER_ADMIN' ? 'Semua Bidang' : u.unitKerjaName || '-'}</span>
+                                </p>
+                                <div className="flex items-center gap-2 pt-1">
+                                    <button
+                                        onClick={() => openEditModal(u)}
+                                        className="flex-1 py-2 px-3 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
+                                    >
+                                        <span className="material-symbols-outlined text-base">edit</span>
+                                        Edit Akun
+                                    </button>
+                                    <button
+                                        onClick={() => handleDelete(u)}
+                                        disabled={u.id === currentUser?.id}
+                                        className="flex-1 py-2 px-3 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-30"
+                                    >
+                                        <span className="material-symbols-outlined text-base">delete</span>
+                                        Hapus
+                                    </button>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* Desktop Table (>= md) */}
+                <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
@@ -255,37 +319,39 @@ const UserManagement = ({ showAddModal, onCloseAddModal }) => {
                                     placeholder="Contoh: Admin Bidang Ekonomi"
                                 />
                             </div>
-                            {!editingUser && (
-                                <>
-                                    <div className="space-y-1.5">
-                                        <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                                            Email Login *
-                                        </label>
-                                        <input
-                                            type="email"
-                                            required
-                                            value={form.email}
-                                            onChange={(e) => setForm({ ...form, email: e.target.value })}
-                                            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm outline-none focus:border-primary"
-                                            placeholder="ekonomi@balitbangda.go.id"
-                                        />
-                                    </div>
-                                    <div className="space-y-1.5">
-                                        <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                                            Password Awal * (min. 8 karakter)
-                                        </label>
-                                        <input
-                                            type="password"
-                                            required
-                                            minLength={8}
-                                            value={form.password}
-                                            onChange={(e) => setForm({ ...form, password: e.target.value })}
-                                            className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm outline-none focus:border-primary"
-                                            placeholder="Minimal 8 karakter"
-                                        />
-                                    </div>
-                                </>
-                            )}
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                                    Email Login *
+                                </label>
+                                <input
+                                    type="email"
+                                    required
+                                    value={form.email}
+                                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm outline-none focus:border-primary"
+                                    placeholder="ekonomi@balitbangda.go.id"
+                                />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                                    {editingUser
+                                        ? 'Reset Password Baru (opsional, min. 8 karakter)'
+                                        : 'Password Awal * (min. 8 karakter)'}
+                                </label>
+                                <input
+                                    type="password"
+                                    required={!editingUser}
+                                    minLength={editingUser ? (form.password ? 8 : undefined) : 8}
+                                    value={form.password}
+                                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm outline-none focus:border-primary"
+                                    placeholder={
+                                        editingUser
+                                            ? 'Kosongkan jika tidak ingin mengubah password'
+                                            : 'Minimal 8 karakter'
+                                    }
+                                />
+                            </div>
                             <div className="space-y-1.5">
                                 <label className="text-xs font-bold text-slate-600 dark:text-slate-300">
                                     Role / Hak Akses *

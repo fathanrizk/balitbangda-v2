@@ -108,7 +108,7 @@ router.get("/", async (req, res) => {
     }
 });
 
-// Public: Get single document by ID
+// Public: Get single document by ID (read-only; view tracking is handled via POST /:id/view)
 router.get("/:id", async (req, res) => {
     try {
         const doc = await documentService.getById(req.params.id as string);
@@ -118,11 +118,20 @@ router.get("/:id", async (req, res) => {
             return;
         }
 
-        await documentService.incrementViews(req.params.id as string);
-
         res.json(doc);
     } catch (error) {
         res.status(500).json({ error: "Failed to fetch document" });
+    }
+});
+
+// Public: Track public detail page view (separate from GET so Admin Edit does not inflate views)
+router.post("/:id/view", async (req, res) => {
+    try {
+        const docId = req.params.id as string;
+        await documentService.incrementViews(docId);
+        res.json({ ok: true });
+    } catch (error) {
+        res.status(500).json({ error: "Failed to track view" });
     }
 });
 
