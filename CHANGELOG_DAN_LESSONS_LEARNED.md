@@ -77,3 +77,18 @@ Dokumen ini mencatat seluruh riwayat perubahan, temuan bug/UX, akar masalah (*ro
   - **Solusi:** Menghapus `incrementViews()` dari `GET /api/documents/:id`, menambahkan endpoint khusus `POST /api/documents/:id/view`, dan memanggilnya **hanya** dari halaman Detail Publik (`DetailKatalog.jsx`) dengan pengaman `sessionStorage` (1x hitung per sesi per dokumen).
 - **Temuan 4 — Halaman Manajemen Pengguna, Unit Kerja, & Rekap masih harus geser tabel ke samping di HP:**
   - **Solusi:** Menambahkan tampilan **kartu vertikal mobile (`md:hidden`)** pada `UserManagement.jsx`, `UnitKerja.jsx`, dan `RekapKajian.jsx` agar seluruh halaman (publik maupun admin) nyaman dipakai di iPhone tanpa geser horizontal.
+
+### 9. Migrasi Data Balitbangda v1 → v2 (29 Des 2026)
+- **Perubahan:**
+  - Membersihkan 5 dokumen contoh (*seed*) lama di database Neon & Google Drive v2.
+  - Menjalankan skrip migrasi otomatis dari folder Google Drive v1 (`1_ETlnvrUrDQRnflWAY4MY8YB_JoXYSnd`) menggunakan Google Drive API `files.copy` + `makeDriveFilePublic` sehingga seluruh **41 file PDF** & **35 gambar cover yang cocok** disalin sebagai file milik sistem v2 di `BALITBANGDA_POLICY_PAPER/{Tahun}/PDF` & `Cover` (2021: 9, 2022: 10, 2023: 9, 2024: 12, 2025: 1) dengan pemetaan 100% akurat ke 4 Unit Kerja.
+- **Pelajaran:** Menggunakan `files.copy` server-to-server di Google Drive API jauh lebih cepat, aman dari error bandwidth, menjaga arsip v1 tetap utuh, dan tetap mempertahankan fitur **Smart Trash** di sistem v2.
+
+### 10. Optimasi SEO & Pengindeksan Mesin Pencari (29 Des 2026)
+- **Perubahan:**
+  - **Dynamic `sitemap.xml`** (`GET /api/sitemap.xml` di `apps/api/src/index.ts`, di-proxy ke `https://balitbangdaprov.vercel.app/sitemap.xml` via `apps/admin-dashboard/vercel.json`) dengan **Edge CDN Cache 1 jam** (`s-maxage=3600`) yang otomatis mendaftarkan `/katalog`, `/rekap`, dan seluruh halaman `/katalog/detail/:id`.
+  - **`robots.txt`** (`apps/admin-dashboard/public/robots.txt`) mengizinkan crawling halaman publik, melarang `/admin/*`, dan menunjuk ke `sitemap.xml`.
+  - **Upgrade `index.html`**: mengganti `lang="en"` → `lang="id"`, menambahkan meta description, keywords, Open Graph, Twitter Card, dan canonical URL.
+  - **Dynamic SEO & JSON-LD (`src/lib/seo.js`)**: memasang `<title>`, `<meta description>`, canonical, JSON-LD `WebSite` / `ScholarlyArticle`, dan tag `citation_*` (standar Google Scholar) per halaman publik, serta `noindex, nofollow` pada halaman Login & Dashboard Admin.
+- **Pelajaran:** Pada aplikasi React SPA + Vercel gratis, kombinasi `sitemap.xml` dinamis (dengan Edge Cache), `robots.txt`, meta `citation_*`, dan JSON-LD `ScholarlyArticle` memaksimalkan indeksasi tanpa membebani kuota server maupun database.
+

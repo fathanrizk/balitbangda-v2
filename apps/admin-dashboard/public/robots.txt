@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /katalog
+Allow: /rekap
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: https://balitbangdaprov.vercel.app/sitemap.xml

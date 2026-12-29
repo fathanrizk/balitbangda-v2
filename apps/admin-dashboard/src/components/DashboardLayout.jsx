@@ -2,8 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import { usePageSeo } from '../lib/seo';
 
 const DashboardLayout = ({ headerContent, rightContent }) => {
+    usePageSeo({
+        title: 'Dashboard Admin — Balitbangda Provinsi Lampung',
+        noIndex: true,
+    });
+
     const location = useLocation();
     const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(true);
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);

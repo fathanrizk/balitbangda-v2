@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { authClient } from '../lib/auth';
+import { usePageSeo } from '../lib/seo';
 
 const Login = () => {
+    usePageSeo({
+        title: 'Login Admin — Balitbangda Provinsi Lampung',
+        canonicalPath: '/admin/login',
+        noIndex: true,
+    });
+
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');

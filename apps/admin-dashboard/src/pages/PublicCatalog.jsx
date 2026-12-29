@@ -2,8 +2,27 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { toDirectImageUrl } from '../lib/utils';
+import { usePageSeo } from '../lib/seo';
 
 const PublicCatalog = () => {
+    usePageSeo({
+        title: 'Database Policy Paper — Balitbangda Provinsi Lampung',
+        description:
+            'Katalog terbuka Policy Paper dan kajian kebijakan strategis Badan Penelitian dan Pengembangan Daerah (Balitbangda) Provinsi Lampung.',
+        canonicalPath: '/katalog',
+        jsonLd: {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'Database Policy Paper Balitbangda Provinsi Lampung',
+            url: 'https://balitbangdaprov.vercel.app/katalog',
+            publisher: {
+                '@type': 'GovernmentOrganization',
+                name: 'Badan Penelitian dan Pengembangan Daerah Provinsi Lampung',
+                url: 'https://balitbangda.lampungprov.go.id/',
+            },
+        },
+    });
+
     const [documents, setDocuments] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, limit: 6, total: 0, totalPages: 0 });
     const [loading, setLoading] = useState(true);

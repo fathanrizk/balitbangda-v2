@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { toDirectImageUrl } from '../lib/utils';
 import PdfPreviewModal from '../components/PdfPreviewModal';
+import { usePageSeo } from '../lib/seo';
 
 const DetailKatalog = () => {
     const { id } = useParams();
@@ -13,6 +14,52 @@ const DetailKatalog = () => {
     const [showPreviewModal, setShowPreviewModal] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [copiedType, setCopiedType] = useState('');
+
+    usePageSeo(
+        doc
+            ? {
+                  title: `${doc.title} (${doc.year}) | Balitbangda Provinsi Lampung`,
+                  description:
+                      doc.summary ||
+                      `Policy Paper tahun ${doc.year} oleh ${doc.unitKerjaName || 'Balitbangda Provinsi Lampung'}: ${doc.title}.`,
+                  canonicalPath: `/katalog/detail/${doc.id}`,
+                  image: doc.coverUrl ? toDirectImageUrl(doc.coverUrl) : undefined,
+                  type: 'article',
+                  jsonLd: {
+                      '@context': 'https://schema.org',
+                      '@type': 'ScholarlyArticle',
+                      headline: doc.title,
+                      datePublished: String(doc.year),
+                      description:
+                          doc.summary ||
+                          `Policy Paper tahun ${doc.year} — ${doc.unitKerjaName || 'Balitbangda Provinsi Lampung'}.`,
+                      author:
+                          doc.authors && doc.authors.length > 0
+                              ? doc.authors.map((a) => ({ '@type': 'Person', name: a.name }))
+                              : {
+                                    '@type': 'GovernmentOrganization',
+                                    name: doc.unitKerjaName || 'Balitbangda Provinsi Lampung',
+                                },
+                      publisher: {
+                          '@type': 'GovernmentOrganization',
+                          name: 'Badan Penelitian dan Pengembangan Daerah Provinsi Lampung',
+                          url: 'https://balitbangda.lampungprov.go.id/',
+                      },
+                      url: `https://balitbangdaprov.vercel.app/katalog/detail/${doc.id}`,
+                      ...(doc.coverUrl ? { image: toDirectImageUrl(doc.coverUrl) } : {}),
+                  },
+                  citation: {
+                      title: doc.title,
+                      year: doc.year,
+                      pdfUrl: doc.pdfUrl,
+                      authors: (doc.authors || []).map((a) => a.name),
+                  },
+              }
+            : {
+                  title: 'Detail Policy Paper | Balitbangda Provinsi Lampung',
+                  canonicalPath: `/katalog/detail/${id}`,
+              }
+    );
 
     useEffect(() => {
         setLoading(true);

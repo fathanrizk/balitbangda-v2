@@ -3,8 +3,16 @@ import { Link } from 'react-router-dom';
 import { api, API_BASE } from '../lib/api';
 import { toPdfDownloadUrl } from '../lib/utils';
 import PdfPreviewModal from '../components/PdfPreviewModal';
+import { usePageSeo } from '../lib/seo';
 
 const RekapKajian = () => {
+    usePageSeo({
+        title: 'Rekap Tabel Policy Paper — Balitbangda Provinsi Lampung',
+        description:
+            'Daftar dan rekapitulasi lengkap Policy Paper Balitbangda Provinsi Lampung per tahun dan bidang, dilengkapi unduh rekap PDF dan CSV/Excel.',
+        canonicalPath: '/rekap',
+    });
+
     const [documents, setDocuments] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, limit: 25, total: 0, totalPages: 0 });
     const [loading, setLoading] = useState(true);

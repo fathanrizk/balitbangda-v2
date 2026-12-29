@@ -1,6 +1,10 @@
 {
     "rewrites": [
         {
+            "source": "/sitemap.xml",
+            "destination": "https://balitbangda-v2.vercel.app/api/sitemap.xml"
+        },
+        {
             "source": "/api/:path*",
             "destination": "https://balitbangda-v2.vercel.app/api/:path*"
         },
