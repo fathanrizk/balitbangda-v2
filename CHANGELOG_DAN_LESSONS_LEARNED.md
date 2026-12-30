@@ -90,5 +90,6 @@ Dokumen ini mencatat seluruh riwayat perubahan, temuan bug/UX, akar masalah (*ro
   - **`robots.txt`** (`apps/admin-dashboard/public/robots.txt`) mengizinkan crawling halaman publik, melarang `/admin/*`, dan menunjuk ke `sitemap.xml`.
   - **Upgrade `index.html`**: mengganti `lang="en"` → `lang="id"`, menambahkan meta description, keywords, Open Graph, Twitter Card, dan canonical URL.
   - **Dynamic SEO & JSON-LD (`src/lib/seo.js`)**: memasang `<title>`, `<meta description>`, canonical, JSON-LD `WebSite` / `ScholarlyArticle`, dan tag `citation_*` (standar Google Scholar) per halaman publik, serta `noindex, nofollow` pada halaman Login & Dashboard Admin.
+  - **Verifikasi Google Search Console (30 Des 2026):** Menambahkan meta tag `google-site-verification` di `apps/admin-dashboard/index.html` untuk verifikasi kepemilikan domain `https://balitbangdaprov.vercel.app`.
 - **Pelajaran:** Pada aplikasi React SPA + Vercel gratis, kombinasi `sitemap.xml` dinamis (dengan Edge Cache), `robots.txt`, meta `citation_*`, dan JSON-LD `ScholarlyArticle` memaksimalkan indeksasi tanpa membebani kuota server maupun database.
 
